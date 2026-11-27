@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão TI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Cabeçalho principal verde e branco -->
+    <header class="topo">
+        <div class="container topo-conteudo">
+            <h1>Controle de TI</h1>
+            <nav>
+                <a href="{{ url_for('index') }}" class="btn-nav">Dashboard</a>
+                <a href="{{ url_for('relatorio') }}" class="btn-nav">Relatório (PDF/Imprimir)</a>
+                <a href="{{ url_for('exportar_csv') }}" class="btn-nav btn-destaque">Exportar CSV</a>
+                <a href="{{ url_for('importar') }}" class="btn-nav btn-destaque">Importar CSV / Excel</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Seção 1: Dashboard com Cards de Resumo -->
+        <section class="dashboard-cards">
+            <div class="card">
+                <h3>Tipos de Equipamentos</h3>
+                <p class="numero">{{ resumo.total_equipamentos }}</p>
+            </div>
+            <div class="card">
+                <h3>Total em Estoque</h3>
+                <p class="numero">{{ resumo.total_itens_estoque }}</p>
+            </div>
+            <div class="card alerta">
+                <h3>Itens Zerados</h3>
+                <p class="numero">{{ resumo.itens_zerados }}</p>
+            </div>
+            <div class="card">
+                <h3>Linhas Telefônicas</h3>
+                <p class="numero">{{ resumo.total_linhas }}</p>
+            </div>
+            <div class="card">
+                <h3>Notebooks / Desktops</h3>
+                <p class="numero">{{ resumo.total_computadores }}</p>
+            </div>
+            <div class="card">
+                <h3>Impressoras</h3>
+                <p class="numero">{{ resumo.total_impressoras }}</p>
+            </div>
+        </section>
+
+        <!-- Seção 2: Cadastro Rápido de Equipamento -->
+        <section class="painel">
+            <h2>Cadastrar Novo Equipamento</h2>
+            <form action="{{ url_for('adicionar_equipamento') }}" method="POST" class="form-grid">
+                <input type="text" name="equipamento" placeholder="Nome do equipamento" required>
+                <input type="text" name="modelo" placeholder="Modelo">
+                <input type="number" name="qtd_atual" placeholder="Qtd Atual" value="0">
+                <input type="number" name="qtd_entrada" placeholder="Qtd Entrada" value="0">
+                <input type="number" name="qtd_saida" placeholder="Qtd Saída" value="0">
+                <input type="text" name="observacao" placeholder="Observação">
+                <button type="submit" class="btn-verde">Salvar Equipamento</button>
+            </form>
+        </section>
+
+        <!-- Seção 3: Navegação entre as abas da planilha -->
+        <div class="abas">
+            <button class="aba-btn ativa" onclick="abrirAba(event, 'tab-equipamentos')">Equipamentos</button>
+            <button class="aba-btn" onclick="abrirAba(event, 'tab-linhas')">Linhas Telefônicas</button>
+            <button class="aba-btn" onclick="abrirAba(event, 'tab-computadores')">Notebook / Desktop</button>
+            <button class="aba-btn" onclick="abrirAba(event, 'tab-impressoras')">Impressoras</button>
+        </div>
+
+        <!-- Tabela: Equipamentos -->
+        <section id="tab-equipamentos" class="painel aba-conteudo ativa">
+            <h2>Estoque de Equipamentos</h2>
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Equipamento</th>
+                            <th>Modelo</th>
+                            <th>Qtd Atual</th>
+                            <th>Entrada</th>
+                            <th>Saída</th>
+                            <th>Total Real</th>
+                            <th>Observação</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for eq in equipamentos %}
+                        <tr>
+                            <td>{{ eq.id }}</td>
+                            <td>{{ eq.equipamento }}</td>
+                            <td>{{ eq.modelo or '-' }}</td>
+                            <td>{{ eq.qtd_atual }}</td>
+                            <td>{{ eq.qtd_entrada }}</td>
+                            <td>{{ eq.qtd_saida }}</td>
+                            <td><strong>{{ eq.total_real }}</strong></td>
+                            <td>{{ eq.observacao or '-' }}</td>
+                            <td>
+                                <form action="{{ url_for('deletar_equipamento', id=eq.id) }}" method="POST">
+                                    <button type="submit" class="btn-excluir">Excluir</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tabela: Linhas Telefônicas -->
+        <section id="tab-linhas" class="painel aba-conteudo">
+            <h2>Linhas Telefônicas</h2>
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Linha</th>
+                            <th>Situação</th>
+                            <th>Tipo de Chip</th>
+                            <th>Unidade</th>
+                            <th>Setor</th>
+                            <th>Função</th>
+                            <th>Funcionário</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in linhas %}
+                        <tr>
+                            <td>{{ l.linha }}</td>
+                            <td>{{ l.situacao or '-' }}</td>
+                            <td>{{ l.tipo_chip or '-' }}</td>
+                            <td>{{ l.unidade or '-' }}</td>
+                            <td>{{ l.setor or '-' }}</td>
+                            <td>{{ l.funcao or '-' }}</td>
+                            <td>{{ l.nome_funcionario or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tabela: Notebooks / Desktops -->
+        <section id="tab-computadores" class="painel aba-conteudo">
+            <h2>Notebooks / Desktops</h2>
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Setor</th>
+                            <th>Modelo</th>
+                            <th>Memória</th>
+                            <th>Armazenamento</th>
+                            <th>Processador</th>
+                            <th>OS</th>
+                            <th>Nome</th>
+                            <th>Nº de Série</th>
+                            <th>Patrimônio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in computadores %}
+                        <tr>
+                            <td>{{ c.setor or '-' }}</td>
+                            <td>{{ c.modelo or '-' }}</td>
+                            <td>{{ c.memoria or '-' }}</td>
+                            <td>{{ c.armazenamento or '-' }}</td>
+                            <td>{{ c.processador or '-' }}</td>
+                            <td>{{ c.os or '-' }}</td>
+                            <td>{{ c.nome or '-' }}</td>
+                            <td>{{ c.numero_serie or '-' }}</td>
+                            <td>{{ c.patrimonio or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tabela: Impressoras -->
+        <section id="tab-impressoras" class="painel aba-conteudo">
+            <h2>Impressoras</h2>
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Modelo</th>
+                            <th>Local</th>
+                            <th>IP</th>
+                            <th>Alugada / Unidade</th>
+                            <th>Qt. Local</th>
+                            <th>Observação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for imp in impressoras %}
+                        <tr>
+                            <td>{{ imp.id }}</td>
+                            <td>{{ imp.modelo }}</td>
+                            <td>{{ imp.local or '-' }}</td>
+                            <td>{{ imp.ip or '-' }}</td>
+                            <td>{{ imp.alugada_unidade or '-' }}</td>
+                            <td>{{ imp.qt_local }}</td>
+                            <td>{{ imp.observacao or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * Alterna a exibição entre as abas (Equipamentos, Linhas, Computadores, Impressoras)
+         * sem precisar recarregar a página.
+         */
+        function abrirAba(evento, idAba) {
+            const conteudos = document.querySelectorAll(".aba-conteudo");
+            conteudos.forEach(c => c.classList.remove("ativa"));
+
+            const botoes = document.querySelectorAll(".aba-btn");
+            botoes.forEach(b => b.classList.remove("ativa"));
+
+            document.getElementById(idAba).classList.add("ativa");
+            evento.currentTarget.classList.add("ativa");
+        }
+    </script>
+</body>
+</html>

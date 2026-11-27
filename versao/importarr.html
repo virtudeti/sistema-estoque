@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Importar Dados - TI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topo">
+        <div class="container topo-conteudo">
+            <h1>Controle de TI</h1>
+            <nav>
+                <a href="{{ url_for('index') }}" class="btn-nav">Dashboard</a>
+                <a href="{{ url_for('relatorio') }}" class="btn-nav">Relatório (PDF/Imprimir)</a>
+                <a href="{{ url_for('exportar_csv') }}" class="btn-nav btn-destaque">Exportar CSV</a>
+                <a href="{{ url_for('importar') }}" class="btn-nav btn-destaque">Importar CSV / Excel</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="painel">
+            <h2>Importar arquivo (CSV ou Excel)</h2>
+            <p class="ajuda">
+                Envie um arquivo <strong>.csv</strong> ou <strong>.xlsx</strong> (até 5 MB). No Excel, cada aba é lida;
+                o sistema reconhece a tabela pelos nomes das colunas. Colunas desconhecidas (como ID e Total Real) são ignoradas.
+                A importação é feita de uma vez só: se alguma coisa falhar no banco, <strong>nada</strong> é salvo.
+            </p>
+
+            {% if erro %}
+            <div class="msg-erro">{{ erro }}</div>
+            {% endif %}
+
+            <form action="{{ url_for('importar') }}" method="POST" enctype="multipart/form-data" class="form-importar">
+                <label>Arquivo
+                    <input type="file" name="arquivo" accept=".csv,.xlsx,.xlsm" required>
+                </label>
+                <label>Importar para
+                    <select name="destino">
+                        <option value="auto" {{ 'selected' if destino == 'auto' }}>Detectar automaticamente</option>
+                        {% for chave, t in tabelas.items() %}
+                        <option value="{{ chave }}" {{ 'selected' if destino == chave }}>{{ t.rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit" class="btn-verde">Importar</button>
+            </form>
+        </section>
+
+        {% if resultado %}
+        <section class="painel">
+            <h2>Resultado da importação</h2>
+            {% for p in resultado %}
+            <div class="resultado-aba">
+                <h3>
+                    {% if p.aba != 'CSV' %}Aba “{{ p.aba }}”{% else %}Arquivo CSV{% endif %}
+                    {% if p.rotulo %}→ {{ p.rotulo }}{% if p.automatico %} (detectado){% endif %}{% endif %}
+                </h3>
+
+                {% if p.ignorada %}
+                <div class="msg-erro">Ignorada: {{ p.ignorada }}</div>
+                {% else %}
+                <div class="msg-ok">
+                    {{ p.lidas }} linha(s) lida(s) &middot;
+                    <strong>{{ p.inseridas }} importada(s)</strong>
+                    {% if p.duplicadas %}&middot; {{ p.duplicadas }} já existia(m) e foi(ram) ignorada(s){% endif %}
+                    {% if p.erros_total %}&middot; {{ p.erros_total }} com problema (não importadas){% endif %}
+                </div>
+                {% if p.erros %}
+                <ul class="lista-erros">
+                    {% for e in p.erros %}<li>{{ e }}</li>{% endfor %}
+                    {% if p.erros_total > p.erros|length %}
+                    <li>… e mais {{ p.erros_total - p.erros|length }} problema(s).</li>
+                    {% endif %}
+                </ul>
+                {% endif %}
+                {% endif %}
+            </div>
+            {% endfor %}
+            <p style="margin-top:10px"><a href="{{ url_for('index') }}" class="btn-verde">Ver no Dashboard</a></p>
+        </section>
+        {% endif %}
+
+        <section class="painel">
+            <h2>Colunas aceitas em cada tabela</h2>
+            <p class="ajuda">
+                A primeira linha do arquivo deve ser o cabeçalho. Maiúsculas e acentos não importam.
+                Campos com <strong>*</strong> são obrigatórios.
+            </p>
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr><th>Tabela</th><th>Colunas</th><th>Modelo</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for chave, t in tabelas.items() %}
+                        <tr>
+                            <td>{{ t.rotulo }}</td>
+                            <td>
+                                {% for c in t.colunas %}<code>{{ c }}{{ '*' if c in t.obrigatorias }}</code> {% endfor %}
+                            </td>
+                            <td><a href="{{ url_for('modelo_importacao', chave=chave) }}">Baixar CSV</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
