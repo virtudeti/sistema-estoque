@@ -1,0 +1,20 @@
+{
+  "name": "sistema-estoque",
+  "private": true,
+  "type": "module",
+  "description": "Controle de estoque de TI. Backend em Node.js (Netlify Server) usando o PostgreSQL definido em DATABASE_URL.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "netlify dev --port 8889"
+  },
+  "dependencies": {
+    "@netlify/server": "^0.1.6",
+    "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
+    "hono": "^4.13.23",
+    "nunjucks": "^3.2.4",
+    "pg": "^8.23.1"
+  }
+}
