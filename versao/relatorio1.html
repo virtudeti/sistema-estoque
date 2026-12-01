@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Equipamentos - TI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <div class="painel">
+            <div class="topo-relatorio">
+                <h2>Relatório de Equipamentos TI</h2>
+                <div class="acoes-relatorio">
+                    <a href="{{ url_for('relatorio', filtro='todos') }}" class="btn-verde">Todos</a>
+                    <a href="{{ url_for('relatorio', filtro='zerados') }}" class="btn-verde">Apenas Zerados</a>
+                    <button onclick="window.print()" class="btn-verde">Imprimir / Salvar PDF</button>
+                    <a href="{{ url_for('index') }}" class="btn-excluir">Voltar</a>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Equipamento</th>
+                        <th>Modelo</th>
+                        <th>Qtd Atual</th>
+                        <th>Entrada</th>
+                        <th>Saída</th>
+                        <th>Total Real</th>
+                        <th>Observação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for eq in equipamentos %}
+                    <tr>
+                        <td>{{ eq.id }}</td>
+                        <td>{{ eq.equipamento }}</td>
+                        <td>{{ eq.modelo or '-' }}</td>
+                        <td>{{ eq.qtd_atual }}</td>
+                        <td>{{ eq.qtd_entrada }}</td>
+                        <td>{{ eq.qtd_saida }}</td>
+                        <td><strong>{{ eq.total_real }}</strong></td>
+                        <td>{{ eq.observacao or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

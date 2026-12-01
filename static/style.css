@@ -124,10 +124,26 @@ body {
     font-weight: bold;
     text-decoration: none;
     display: inline-block;
+    font-size: 14px;
 }
 
 .btn-verde:hover {
     background-color: var(--verde-escuro);
+}
+
+.btn-editar {
+    background-color: #2563eb;
+    color: var(--branco);
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.btn-editar:hover {
+    background-color: #1d4ed8;
 }
 
 .btn-excluir {
@@ -138,6 +154,94 @@ body {
     border-radius: 4px;
     cursor: pointer;
     text-decoration: none;
+    font-size: 13px;
+}
+
+.btn-excluir:hover {
+    background-color: #dc2626;
+}
+
+.acoes-celula {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+/* Modal de Edição */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-overlay.aberto {
+    display: flex;
+}
+
+.modal-box {
+    background-color: var(--branco);
+    border-radius: 8px;
+    max-width: 600px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.modal-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    border-bottom: 1px solid var(--borda);
+    padding-bottom: 10px;
+}
+
+.modal-topo h3 {
+    color: var(--verde-escuro);
+    font-size: 18px;
+}
+
+.modal-fechar {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.modal-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.modal-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #374151;
+}
+
+.modal-campo input {
+    padding: 9px;
+    border: 1px solid var(--borda);
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.modal-rodape {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
 }
 
 /* Abas */
@@ -207,10 +311,22 @@ tr:nth-child(even) {
     margin-bottom: 15px;
 }
 
+.acoes-relatorio {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-filtro-ativo {
+    background-color: var(--verde-escuro);
+    outline: 2px solid var(--verde-principal);
+}
+
 /* Oculta botões na hora de imprimir o relatório */
 @media print {
-    .acoes-relatorio {
-        display: none;
+    .acoes-relatorio, .abas-relatorio {
+        display: none !important;
     }
 }
 

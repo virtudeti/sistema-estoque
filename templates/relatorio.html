@@ -2,50 +2,163 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Relatório de Equipamentos - TI</title>
+    <title>Relatório - Controle de TI</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <main class="container">
+        <!-- Seletor de Categoria do Relatório (oculto na impressão) -->
+        <div class="abas abas-relatorio">
+            <a href="{{ url_for('relatorio', categoria='equipamentos') }}" class="aba-btn {{ 'ativa' if categoria == 'equipamentos' }}" style="text-decoration:none;">Equipamentos</a>
+            <a href="{{ url_for('relatorio', categoria='linhas') }}" class="aba-btn {{ 'ativa' if categoria == 'linhas' }}" style="text-decoration:none;">Linhas Telefônicas</a>
+            <a href="{{ url_for('relatorio', categoria='computadores') }}" class="aba-btn {{ 'ativa' if categoria == 'computadores' }}" style="text-decoration:none;">Notebooks / Desktops</a>
+            <a href="{{ url_for('relatorio', categoria='impressoras') }}" class="aba-btn {{ 'ativa' if categoria == 'impressoras' }}" style="text-decoration:none;">Impressoras</a>
+        </div>
+
         <div class="painel">
             <div class="topo-relatorio">
-                <h2>Relatório de Equipamentos TI</h2>
+                <h2>
+                    {% if categoria == 'equipamentos' %}Relatório de Equipamentos TI
+                    {% elif categoria == 'linhas' %}Relatório de Linhas Telefônicas
+                    {% elif categoria == 'computadores' %}Relatório de Notebooks / Desktops
+                    {% elif categoria == 'impressoras' %}Relatório de Impressoras
+                    {% endif %}
+                </h2>
                 <div class="acoes-relatorio">
-                    <a href="{{ url_for('relatorio', filtro='todos') }}" class="btn-verde">Todos</a>
-                    <a href="{{ url_for('relatorio', filtro='zerados') }}" class="btn-verde">Apenas Zerados</a>
+                    {% if categoria == 'equipamentos' %}
+                        <a href="{{ url_for('relatorio', categoria='equipamentos', filtro='todos') }}" class="btn-verde {{ 'btn-filtro-ativo' if filtro == 'todos' }}">Todos</a>
+                        <a href="{{ url_for('relatorio', categoria='equipamentos', filtro='zerados') }}" class="btn-verde {{ 'btn-filtro-ativo' if filtro == 'zerados' }}">Apenas Zerados</a>
+                    {% endif %}
+                    <a href="{{ url_for('exportar_csv', categoria=categoria) }}" class="btn-verde">Exportar CSV</a>
                     <button onclick="window.print()" class="btn-verde">Imprimir / Salvar PDF</button>
                     <a href="{{ url_for('index') }}" class="btn-excluir">Voltar</a>
                 </div>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Equipamento</th>
-                        <th>Modelo</th>
-                        <th>Qtd Atual</th>
-                        <th>Entrada</th>
-                        <th>Saída</th>
-                        <th>Total Real</th>
-                        <th>Observação</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for eq in equipamentos %}
-                    <tr>
-                        <td>{{ eq.id }}</td>
-                        <td>{{ eq.equipamento }}</td>
-                        <td>{{ eq.modelo or '-' }}</td>
-                        <td>{{ eq.qtd_atual }}</td>
-                        <td>{{ eq.qtd_entrada }}</td>
-                        <td>{{ eq.qtd_saida }}</td>
-                        <td><strong>{{ eq.total_real }}</strong></td>
-                        <td>{{ eq.observacao or '-' }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="tabela-responsiva">
+                {% if categoria == 'equipamentos' %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Equipamento</th>
+                            <th>Modelo</th>
+                            <th>Qtd Atual</th>
+                            <th>Entrada</th>
+                            <th>Saída</th>
+                            <th>Total Real</th>
+                            <th>Observação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for eq in dados %}
+                        <tr>
+                            <td>{{ eq.id }}</td>
+                            <td>{{ eq.equipamento }}</td>
+                            <td>{{ eq.modelo or '-' }}</td>
+                            <td>{{ eq.qtd_atual }}</td>
+                            <td>{{ eq.qtd_entrada }}</td>
+                            <td>{{ eq.qtd_saida }}</td>
+                            <td><strong>{{ eq.total_real }}</strong></td>
+                            <td>{{ eq.observacao or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% elif categoria == 'linhas' %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Linha</th>
+                            <th>Situação</th>
+                            <th>Tipo de Chip</th>
+                            <th>Unidade</th>
+                            <th>Setor</th>
+                            <th>Função</th>
+                            <th>Funcionário</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in dados %}
+                        <tr>
+                            <td>{{ l.id }}</td>
+                            <td>{{ l.linha }}</td>
+                            <td>{{ l.situacao or '-' }}</td>
+                            <td>{{ l.tipo_chip or '-' }}</td>
+                            <td>{{ l.unidade or '-' }}</td>
+                            <td>{{ l.setor or '-' }}</td>
+                            <td>{{ l.funcao or '-' }}</td>
+                            <td>{{ l.nome_funcionario or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% elif categoria == 'computadores' %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Setor</th>
+                            <th>Modelo</th>
+                            <th>Memória</th>
+                            <th>Armazenamento</th>
+                            <th>Processador</th>
+                            <th>OS</th>
+                            <th>Nome</th>
+                            <th>Nº de Série</th>
+                            <th>Patrimônio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in dados %}
+                        <tr>
+                            <td>{{ c.id }}</td>
+                            <td>{{ c.setor or '-' }}</td>
+                            <td>{{ c.modelo or '-' }}</td>
+                            <td>{{ c.memoria or '-' }}</td>
+                            <td>{{ c.armazenamento or '-' }}</td>
+                            <td>{{ c.processador or '-' }}</td>
+                            <td>{{ c.os or '-' }}</td>
+                            <td>{{ c.nome or '-' }}</td>
+                            <td>{{ c.numero_serie or '-' }}</td>
+                            <td>{{ c.patrimonio or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% elif categoria == 'impressoras' %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Modelo</th>
+                            <th>Local</th>
+                            <th>IP</th>
+                            <th>Alugada / Unidade</th>
+                            <th>Qt. Local</th>
+                            <th>Observação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for imp in dados %}
+                        <tr>
+                            <td>{{ imp.id }}</td>
+                            <td>{{ imp.modelo }}</td>
+                            <td>{{ imp.local or '-' }}</td>
+                            <td>{{ imp.ip or '-' }}</td>
+                            <td>{{ imp.alugada_unidade or '-' }}</td>
+                            <td>{{ imp.qt_local }}</td>
+                            <td>{{ imp.observacao or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+            </div>
         </div>
     </main>
 </body>

@@ -101,9 +101,23 @@
                                 <td><strong>{{ eq.total_real }}</strong></td>
                                 <td>{{ eq.observacao or '-' }}</td>
                                 <td>
-                                    <form action="{{ url_for('deletar_equipamento', id=eq.id) }}" method="POST">
-                                        <button type="submit" class="btn-excluir">Excluir</button>
-                                    </form>
+                                    <div class="acoes-celula">
+                                        <button type="button" class="btn-editar"
+                                            data-action="{{ url_for('editar_equipamento', id=eq.id) }}"
+                                            data-titulo="Editar Equipamento #{{ eq.id }}"
+                                            data-campos='{{ [
+                                                {"name": "equipamento", "label": "Equipamento", "value": eq.equipamento or "", "required": true},
+                                                {"name": "modelo", "label": "Modelo", "value": eq.modelo or ""},
+                                                {"name": "qtd_atual", "label": "Qtd Atual", "type": "number", "value": eq.qtd_atual or 0},
+                                                {"name": "qtd_entrada", "label": "Qtd Entrada", "type": "number", "value": eq.qtd_entrada or 0},
+                                                {"name": "qtd_saida", "label": "Qtd Saída", "type": "number", "value": eq.qtd_saida or 0},
+                                                {"name": "observacao", "label": "Observação", "value": eq.observacao or ""}
+                                            ] | tojson }}'
+                                            onclick="abrirModalEdicao(this)">Editar</button>
+                                        <form action="{{ url_for('deletar_equipamento', id=eq.id) }}" method="POST" onsubmit="return confirm('Deseja realmente excluir este equipamento?');">
+                                            <button type="submit" class="btn-excluir">Excluir</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -156,9 +170,24 @@
                                 <td>{{ l.funcao or '-' }}</td>
                                 <td>{{ l.nome_funcionario or '-' }}</td>
                                 <td>
-                                    <form action="{{ url_for('deletar_linha', id=l.id) }}" method="POST">
-                                        <button type="submit" class="btn-excluir">Excluir</button>
-                                    </form>
+                                    <div class="acoes-celula">
+                                        <button type="button" class="btn-editar"
+                                            data-action="{{ url_for('editar_linha', id=l.id) }}"
+                                            data-titulo="Editar Linha: {{ l.linha }}"
+                                            data-campos='{{ [
+                                                {"name": "linha", "label": "Linha", "value": l.linha or "", "required": true},
+                                                {"name": "situacao", "label": "Situação", "value": l.situacao or ""},
+                                                {"name": "tipo_chip", "label": "Tipo de Chip", "value": l.tipo_chip or ""},
+                                                {"name": "unidade", "label": "Unidade", "value": l.unidade or ""},
+                                                {"name": "setor", "label": "Setor", "value": l.setor or ""},
+                                                {"name": "funcao", "label": "Função", "value": l.funcao or ""},
+                                                {"name": "nome_funcionario", "label": "Funcionário", "value": l.nome_funcionario or ""}
+                                            ] | tojson }}'
+                                            onclick="abrirModalEdicao(this)">Editar</button>
+                                        <form action="{{ url_for('deletar_linha', id=l.id) }}" method="POST" onsubmit="return confirm('Deseja realmente excluir esta linha?');">
+                                            <button type="submit" class="btn-excluir">Excluir</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -217,9 +246,26 @@
                                 <td>{{ c.numero_serie or '-' }}</td>
                                 <td>{{ c.patrimonio or '-' }}</td>
                                 <td>
-                                    <form action="{{ url_for('deletar_computador', id=c.id) }}" method="POST">
-                                        <button type="submit" class="btn-excluir">Excluir</button>
-                                    </form>
+                                    <div class="acoes-celula">
+                                        <button type="button" class="btn-editar"
+                                            data-action="{{ url_for('editar_computador', id=c.id) }}"
+                                            data-titulo="Editar Computador: {{ c.nome or c.modelo }}"
+                                            data-campos='{{ [
+                                                {"name": "setor", "label": "Setor", "value": c.setor or ""},
+                                                {"name": "modelo", "label": "Modelo", "value": c.modelo or "", "required": true},
+                                                {"name": "memoria", "label": "Memória", "value": c.memoria or ""},
+                                                {"name": "armazenamento", "label": "Armazenamento", "value": c.armazenamento or ""},
+                                                {"name": "processador", "label": "Processador", "value": c.processador or ""},
+                                                {"name": "os", "label": "Sistema Operacional (OS)", "value": c.os or ""},
+                                                {"name": "nome", "label": "Nome da Máquina", "value": c.nome or ""},
+                                                {"name": "numero_serie", "label": "Nº de Série", "value": c.numero_serie or ""},
+                                                {"name": "patrimonio", "label": "Patrimônio", "value": c.patrimonio or ""}
+                                            ] | tojson }}'
+                                            onclick="abrirModalEdicao(this)">Editar</button>
+                                        <form action="{{ url_for('deletar_computador', id=c.id) }}" method="POST" onsubmit="return confirm('Deseja realmente excluir este computador?');">
+                                            <button type="submit" class="btn-excluir">Excluir</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -271,9 +317,23 @@
                                 <td>{{ imp.qt_local }}</td>
                                 <td>{{ imp.observacao or '-' }}</td>
                                 <td>
-                                    <form action="{{ url_for('deletar_impressora', id=imp.id) }}" method="POST">
-                                        <button type="submit" class="btn-excluir">Excluir</button>
-                                    </form>
+                                    <div class="acoes-celula">
+                                        <button type="button" class="btn-editar"
+                                            data-action="{{ url_for('editar_impressora', id=imp.id) }}"
+                                            data-titulo="Editar Impressora #{{ imp.id }}"
+                                            data-campos='{{ [
+                                                {"name": "modelo", "label": "Modelo", "value": imp.modelo or "", "required": true},
+                                                {"name": "local", "label": "Local", "value": imp.local or ""},
+                                                {"name": "ip", "label": "IP", "value": imp.ip or ""},
+                                                {"name": "alugada_unidade", "label": "Alugada / Unidade", "value": imp.alugada_unidade or ""},
+                                                {"name": "qt_local", "label": "Qt. Local", "type": "number", "value": imp.qt_local or 1},
+                                                {"name": "observacao", "label": "Observação", "value": imp.observacao or ""}
+                                            ] | tojson }}'
+                                            onclick="abrirModalEdicao(this)">Editar</button>
+                                        <form action="{{ url_for('deletar_impressora', id=imp.id) }}" method="POST" onsubmit="return confirm('Deseja realmente excluir esta impressora?');">
+                                            <button type="submit" class="btn-excluir">Excluir</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -284,11 +344,24 @@
         </div>
     </main>
 
+    <!-- Modal Único de Edição para qualquer aba -->
+    <div id="modal-edicao" class="modal-overlay" onclick="if(event.target === this) fecharModalEdicao()">
+        <div class="modal-box">
+            <div class="modal-topo">
+                <h3 id="modal-titulo">Editar Registro</h3>
+                <button type="button" class="modal-fechar" onclick="fecharModalEdicao()">&times;</button>
+            </div>
+            <form id="modal-form" method="POST">
+                <div id="modal-campos" class="modal-campos"></div>
+                <div class="modal-rodape">
+                    <button type="button" class="btn-excluir" onclick="fecharModalEdicao()">Cancelar</button>
+                    <button type="submit" class="btn-verde">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
-        /**
-         * Alterna a exibição entre as abas (Equipamentos, Linhas, Computadores, Impressoras)
-         * mudando tanto o formulário de cadastro quanto a tabela correspondente.
-         */
         function abrirAba(evento, idAba) {
             const conteudos = document.querySelectorAll(".aba-conteudo");
             conteudos.forEach(c => c.classList.remove("ativa"));
@@ -298,6 +371,42 @@
 
             document.getElementById(idAba).classList.add("ativa");
             evento.currentTarget.classList.add("ativa");
+        }
+
+        function abrirModalEdicao(botao) {
+            const action = botao.getAttribute("data-action");
+            const titulo = botao.getAttribute("data-titulo");
+            const campos = JSON.parse(botao.getAttribute("data-campos"));
+
+            document.getElementById("modal-titulo").textContent = titulo;
+            const form = document.getElementById("modal-form");
+            form.action = action;
+
+            const container = document.getElementById("modal-campos");
+            container.innerHTML = "";
+
+            campos.forEach(campo => {
+                const wrapper = document.createElement("label");
+                wrapper.className = "modal-campo";
+                wrapper.textContent = campo.label;
+
+                const input = document.createElement("input");
+                input.type = campo.type || "text";
+                input.name = campo.name;
+                input.value = campo.value !== null && campo.value !== undefined ? campo.value : "";
+                if (campo.required) {
+                    input.required = true;
+                }
+
+                wrapper.appendChild(input);
+                container.appendChild(wrapper);
+            });
+
+            document.getElementById("modal-edicao").classList.add("aberto");
+        }
+
+        function fecharModalEdicao() {
+            document.getElementById("modal-edicao").classList.remove("aberto");
         }
     </script>
 </body>

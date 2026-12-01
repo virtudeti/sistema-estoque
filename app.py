@@ -75,6 +75,9 @@ def index():
     )
 
 
+# ---------------------------------------------------------------------
+# EQUIPAMENTOS (Adicionar, Editar, Deletar)
+# ---------------------------------------------------------------------
 @app.route("/equipamento/adicionar", methods=["POST"])
 def adicionar_equipamento():
     equipamento = request.form.get("equipamento")
@@ -100,6 +103,32 @@ def adicionar_equipamento():
     return redirect(url_for("index", aba="tab-equipamentos"))
 
 
+@app.route("/equipamento/editar/<int:id>", methods=["POST"])
+def editar_equipamento(id):
+    equipamento = request.form.get("equipamento")
+    modelo = request.form.get("modelo")
+    qtd_atual = int(request.form.get("qtd_atual") or 0)
+    qtd_entrada = int(request.form.get("qtd_entrada") or 0)
+    qtd_saida = int(request.form.get("qtd_saida") or 0)
+    observacao = request.form.get("observacao")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        UPDATE equipamentos
+        SET equipamento = %s, modelo = %s, qtd_atual = %s, qtd_entrada = %s, qtd_saida = %s, observacao = %s
+        WHERE id = %s;
+        """,
+        (equipamento, modelo, qtd_atual, qtd_entrada, qtd_saida, observacao, id),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-equipamentos"))
+
+
 @app.route("/equipamento/deletar/<int:id>", methods=["POST"])
 def deletar_equipamento(id):
     conn = get_db_connection()
@@ -112,6 +141,9 @@ def deletar_equipamento(id):
     return redirect(url_for("index", aba="tab-equipamentos"))
 
 
+# ---------------------------------------------------------------------
+# LINHAS TELEFÔNICAS (Adicionar, Editar, Deletar)
+# ---------------------------------------------------------------------
 @app.route("/linha/adicionar", methods=["POST"])
 def adicionar_linha():
     linha = request.form.get("linha")
@@ -138,6 +170,33 @@ def adicionar_linha():
     return redirect(url_for("index", aba="tab-linhas"))
 
 
+@app.route("/linha/editar/<int:id>", methods=["POST"])
+def editar_linha(id):
+    linha = request.form.get("linha")
+    situacao = request.form.get("situacao")
+    tipo_chip = request.form.get("tipo_chip")
+    unidade = request.form.get("unidade")
+    setor = request.form.get("setor")
+    funcao = request.form.get("funcao")
+    nome_funcionario = request.form.get("nome_funcionario")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        UPDATE linhas_telefonicas
+        SET linha = %s, situacao = %s, tipo_chip = %s, unidade = %s, setor = %s, funcao = %s, nome_funcionario = %s
+        WHERE id = %s;
+        """,
+        (linha, situacao, tipo_chip, unidade, setor, funcao, nome_funcionario, id),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-linhas"))
+
+
 @app.route("/linha/deletar/<int:id>", methods=["POST"])
 def deletar_linha(id):
     conn = get_db_connection()
@@ -150,6 +209,9 @@ def deletar_linha(id):
     return redirect(url_for("index", aba="tab-linhas"))
 
 
+# ---------------------------------------------------------------------
+# NOTEBOOKS / DESKTOPS (Adicionar, Editar, Deletar)
+# ---------------------------------------------------------------------
 @app.route("/computador/adicionar", methods=["POST"])
 def adicionar_computador():
     setor = request.form.get("setor")
@@ -179,6 +241,36 @@ def adicionar_computador():
     return redirect(url_for("index", aba="tab-computadores"))
 
 
+@app.route("/computador/editar/<int:id>", methods=["POST"])
+def editar_computador(id):
+    setor = request.form.get("setor")
+    modelo = request.form.get("modelo")
+    memoria = request.form.get("memoria")
+    armazenamento = request.form.get("armazenamento")
+    processador = request.form.get("processador")
+    os_sistema = request.form.get("os")
+    nome = request.form.get("nome")
+    numero_serie = request.form.get("numero_serie")
+    patrimonio = request.form.get("patrimonio")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        UPDATE notebooks_desktops
+        SET setor = %s, modelo = %s, memoria = %s, armazenamento = %s,
+            processador = %s, os = %s, nome = %s, numero_serie = %s, patrimonio = %s
+        WHERE id = %s;
+        """,
+        (setor, modelo, memoria, armazenamento, processador, os_sistema, nome, numero_serie, patrimonio, id),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-computadores"))
+
+
 @app.route("/computador/deletar/<int:id>", methods=["POST"])
 def deletar_computador(id):
     conn = get_db_connection()
@@ -191,6 +283,9 @@ def deletar_computador(id):
     return redirect(url_for("index", aba="tab-computadores"))
 
 
+# ---------------------------------------------------------------------
+# IMPRESSORAS (Adicionar, Editar, Deletar)
+# ---------------------------------------------------------------------
 @app.route("/impressora/adicionar", methods=["POST"])
 def adicionar_impressora():
     modelo = request.form.get("modelo")
@@ -216,6 +311,32 @@ def adicionar_impressora():
     return redirect(url_for("index", aba="tab-impressoras"))
 
 
+@app.route("/impressora/editar/<int:id>", methods=["POST"])
+def editar_impressora(id):
+    modelo = request.form.get("modelo")
+    local = request.form.get("local")
+    ip = request.form.get("ip")
+    alugada_unidade = request.form.get("alugada_unidade")
+    qt_local = int(request.form.get("qt_local") or 1)
+    observacao = request.form.get("observacao")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        UPDATE impressoras
+        SET modelo = %s, local = %s, ip = %s, alugada_unidade = %s, qt_local = %s, observacao = %s
+        WHERE id = %s;
+        """,
+        (modelo, local, ip, alugada_unidade, qt_local, observacao, id),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-impressoras"))
+
+
 @app.route("/impressora/deletar/<int:id>", methods=["POST"])
 def deletar_impressora(id):
     conn = get_db_connection()
@@ -228,57 +349,103 @@ def deletar_impressora(id):
     return redirect(url_for("index", aba="tab-impressoras"))
 
 
+# ---------------------------------------------------------------------
+# RELATÓRIOS (Todas as 4 abas + Filtro + Exportar CSV)
+# ---------------------------------------------------------------------
 @app.route("/relatorio")
 def relatorio():
+    """
+    Gera relatórios para impressão / PDF de qualquer uma das 4 categorias:
+    equipamentos, linhas, computadores ou impressoras.
+    """
+    categoria = request.args.get("categoria", "equipamentos")
     filtro = request.args.get("filtro", "todos")
+
+    if categoria not in ("equipamentos", "linhas", "computadores", "impressoras"):
+        categoria = "equipamentos"
 
     conn = get_db_connection()
     cur = conn.cursor()
 
-    if filtro == "zerados":
-        cur.execute("SELECT * FROM equipamentos WHERE total_real <= 0 ORDER BY id ASC;")
-    else:
-        cur.execute("SELECT * FROM equipamentos ORDER BY id ASC;")
+    if categoria == "equipamentos":
+        if filtro == "zerados":
+            cur.execute("SELECT * FROM equipamentos WHERE total_real <= 0 ORDER BY id ASC;")
+        else:
+            cur.execute("SELECT * FROM equipamentos ORDER BY id ASC;")
+    elif categoria == "linhas":
+        cur.execute("SELECT * FROM linhas_telefonicas ORDER BY id ASC;")
+    elif categoria == "computadores":
+        cur.execute("SELECT * FROM notebooks_desktops ORDER BY id ASC;")
+    elif categoria == "impressoras":
+        cur.execute("SELECT * FROM impressoras ORDER BY id ASC;")
 
-    equipamentos = cur.fetchall()
+    dados = cur.fetchall()
     cur.close()
     conn.close()
 
-    return render_template("relatorio.html", equipamentos=equipamentos, filtro=filtro)
+    return render_template("relatorio.html", dados=dados, categoria=categoria, filtro=filtro)
 
 
 @app.route("/relatorio/csv")
 def exportar_csv():
+    """
+    Exporta os dados da categoria escolhida (equipamentos, linhas, computadores, impressoras) em CSV.
+    """
+    categoria = request.args.get("categoria", "equipamentos")
+    if categoria not in ("equipamentos", "linhas", "computadores", "impressoras"):
+        categoria = "equipamentos"
+
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT * FROM equipamentos ORDER BY id ASC;")
-    equipamentos = cur.fetchall()
-    cur.close()
-    conn.close()
 
     output = io.StringIO()
     writer = csv.writer(output, delimiter=";")
-    writer.writerow(["ID", "Equipamento", "Modelo", "Qtd Atual", "Qtd Entrada", "Qtd Saída", "Total Real", "Observação"])
 
-    for eq in equipamentos:
-        writer.writerow([
-            eq["id"],
-            eq["equipamento"],
-            eq["modelo"],
-            eq["qtd_atual"],
-            eq["qtd_entrada"],
-            eq["qtd_saida"],
-            eq["total_real"],
-            eq["observacao"],
-        ])
+    if categoria == "equipamentos":
+        cur.execute("SELECT * FROM equipamentos ORDER BY id ASC;")
+        rows = cur.fetchall()
+        writer.writerow(["ID", "Equipamento", "Modelo", "Qtd Atual", "Qtd Entrada", "Qtd Saída", "Total Real", "Observação"])
+        for r in rows:
+            writer.writerow([r["id"], r["equipamento"], r["modelo"], r["qtd_atual"], r["qtd_entrada"], r["qtd_saida"], r["total_real"], r["observacao"]])
+        nome_arquivo = "relatorio_equipamentos_ti.csv"
+
+    elif categoria == "linhas":
+        cur.execute("SELECT * FROM linhas_telefonicas ORDER BY id ASC;")
+        rows = cur.fetchall()
+        writer.writerow(["ID", "Linha", "Situação", "Tipo de Chip", "Unidade", "Setor", "Função", "Funcionário"])
+        for r in rows:
+            writer.writerow([r["id"], r["linha"], r["situacao"], r["tipo_chip"], r["unidade"], r["setor"], r["funcao"], r["nome_funcionario"]])
+        nome_arquivo = "relatorio_linhas_telefonicas_ti.csv"
+
+    elif categoria == "computadores":
+        cur.execute("SELECT * FROM notebooks_desktops ORDER BY id ASC;")
+        rows = cur.fetchall()
+        writer.writerow(["ID", "Setor", "Modelo", "Memória", "Armazenamento", "Processador", "OS", "Nome", "Nº de Série", "Patrimônio"])
+        for r in rows:
+            writer.writerow([r["id"], r["setor"], r["modelo"], r["memoria"], r["armazenamento"], r["processador"], r["os"], r["nome"], r.get("numero_serie"), r.get("patrimonio")])
+        nome_arquivo = "relatorio_notebooks_desktops_ti.csv"
+
+    elif categoria == "impressoras":
+        cur.execute("SELECT * FROM impressoras ORDER BY id ASC;")
+        rows = cur.fetchall()
+        writer.writerow(["ID", "Modelo", "Local", "IP", "Alugada / Unidade", "Qt. Local", "Observação"])
+        for r in rows:
+            writer.writerow([r["id"], r["modelo"], r["local"], r["ip"], r["alugada_unidade"], r["qt_local"], r["observacao"]])
+        nome_arquivo = "relatorio_impressoras_ti.csv"
+
+    cur.close()
+    conn.close()
 
     return Response(
         output.getvalue().encode("utf-8-sig"),
         mimetype="text/csv",
-        headers={"Content-Disposition": "attachment;filename=relatorio_equipamentos_ti.csv"},
+        headers={"Content-Disposition": f"attachment;filename={nome_arquivo}"},
     )
 
 
+# ---------------------------------------------------------------------
+# IMPORTAÇÃO CSV / EXCEL
+# ---------------------------------------------------------------------
 @app.route("/importar", methods=["GET", "POST"])
 def importar():
     contexto = {"tabelas": importador.TABELAS, "resultado": None, "erro": None, "destino": "auto"}

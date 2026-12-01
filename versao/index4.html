@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão TI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Cabeçalho principal verde e branco -->
+    <header class="topo">
+        <div class="container topo-conteudo">
+            <h1>Controle de TI</h1>
+            <nav>
+                <a href="{{ url_for('index') }}" class="btn-nav">Dashboard</a>
+                <a href="{{ url_for('relatorio') }}" class="btn-nav">Relatório (PDF/Imprimir)</a>
+                <a href="{{ url_for('exportar_csv') }}" class="btn-nav btn-destaque">Exportar CSV</a>
+                <a href="{{ url_for('importar') }}" class="btn-nav btn-destaque">Importar CSV / Excel</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Seção 1: Dashboard com Cards de Resumo -->
+        <section class="dashboard-cards">
+            <div class="card">
+                <h3>Tipos de Equipamentos</h3>
+                <p class="numero">{{ resumo.total_equipamentos }}</p>
+            </div>
+            <div class="card">
+                <h3>Total em Estoque</h3>
+                <p class="numero">{{ resumo.total_itens_estoque }}</p>
+            </div>
+            <div class="card alerta">
+                <h3>Itens Zerados</h3>
+                <p class="numero">{{ resumo.itens_zerados }}</p>
+            </div>
+            <div class="card">
+                <h3>Linhas Telefônicas</h3>
+                <p class="numero">{{ resumo.total_linhas }}</p>
+            </div>
+            <div class="card">
+                <h3>Notebooks / Desktops</h3>
+                <p class="numero">{{ resumo.total_computadores }}</p>
+            </div>
+            <div class="card">
+                <h3>Impressoras</h3>
+                <p class="numero">{{ resumo.total_impressoras }}</p>
+            </div>
+        </section>
+
+        <!-- Seção 2: Navegação entre as abas da planilha -->
+        <div class="abas">
+            <button class="aba-btn {{ 'ativa' if aba_ativa == 'tab-equipamentos' }}" onclick="abrirAba(event, 'tab-equipamentos')">Equipamentos</button>
+            <button class="aba-btn {{ 'ativa' if aba_ativa == 'tab-linhas' }}" onclick="abrirAba(event, 'tab-linhas')">Linhas Telefônicas</button>
+            <button class="aba-btn {{ 'ativa' if aba_ativa == 'tab-computadores' }}" onclick="abrirAba(event, 'tab-computadores')">Notebook / Desktop</button>
+            <button class="aba-btn {{ 'ativa' if aba_ativa == 'tab-impressoras' }}" onclick="abrirAba(event, 'tab-impressoras')">Impressoras</button>
+        </div>
+
+        <!-- ABA 1: Equipamentos (Cadastro + Tabela) -->
+        <div id="tab-equipamentos" class="aba-conteudo {{ 'ativa' if aba_ativa == 'tab-equipamentos' }}">
+            <section class="painel">
+                <h2>Cadastrar Novo Equipamento</h2>
+                <form action="{{ url_for('adicionar_equipamento') }}" method="POST" class="form-grid">
+                    <input type="text" name="equipamento" placeholder="Nome do equipamento" required>
+                    <input type="text" name="modelo" placeholder="Modelo">
+                    <input type="number" name="qtd_atual" placeholder="Qtd Atual" value="0">
+                    <input type="number" name="qtd_entrada" placeholder="Qtd Entrada" value="0">
+                    <input type="number" name="qtd_saida" placeholder="Qtd Saída" value="0">
+                    <input type="text" name="observacao" placeholder="Observação">
+                    <button type="submit" class="btn-verde">Salvar Equipamento</button>
+                </form>
+            </section>
+
+            <section class="painel">
+                <h2>Estoque de Equipamentos</h2>
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Equipamento</th>
+                                <th>Modelo</th>
+                                <th>Qtd Atual</th>
+                                <th>Entrada</th>
+                                <th>Saída</th>
+                                <th>Total Real</th>
+                                <th>Observação</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for eq in equipamentos %}
+                            <tr>
+                                <td>{{ eq.id }}</td>
+                                <td>{{ eq.equipamento }}</td>
+                                <td>{{ eq.modelo or '-' }}</td>
+                                <td>{{ eq.qtd_atual }}</td>
+                                <td>{{ eq.qtd_entrada }}</td>
+                                <td>{{ eq.qtd_saida }}</td>
+                                <td><strong>{{ eq.total_real }}</strong></td>
+                                <td>{{ eq.observacao or '-' }}</td>
+                                <td>
+                                    <form action="{{ url_for('deletar_equipamento', id=eq.id) }}" method="POST">
+                                        <button type="submit" class="btn-excluir">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ABA 2: Linhas Telefônicas (Cadastro + Tabela) -->
+        <div id="tab-linhas" class="aba-conteudo {{ 'ativa' if aba_ativa == 'tab-linhas' }}">
+            <section class="painel">
+                <h2>Cadastrar Nova Linha Telefônica</h2>
+                <form action="{{ url_for('adicionar_linha') }}" method="POST" class="form-grid">
+                    <input type="text" name="linha" placeholder="Número da linha" required>
+                    <input type="text" name="situacao" placeholder="Situação (ex: Ativa)">
+                    <input type="text" name="tipo_chip" placeholder="Tipo de Chip">
+                    <input type="text" name="unidade" placeholder="Unidade">
+                    <input type="text" name="setor" placeholder="Setor">
+                    <input type="text" name="funcao" placeholder="Função">
+                    <input type="text" name="nome_funcionario" placeholder="Funcionário">
+                    <button type="submit" class="btn-verde">Salvar Linha</button>
+                </form>
+            </section>
+
+            <section class="painel">
+                <h2>Linhas Telefônicas</h2>
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Linha</th>
+                                <th>Situação</th>
+                                <th>Tipo de Chip</th>
+                                <th>Unidade</th>
+                                <th>Setor</th>
+                                <th>Função</th>
+                                <th>Funcionário</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in linhas %}
+                            <tr>
+                                <td>{{ l.linha }}</td>
+                                <td>{{ l.situacao or '-' }}</td>
+                                <td>{{ l.tipo_chip or '-' }}</td>
+                                <td>{{ l.unidade or '-' }}</td>
+                                <td>{{ l.setor or '-' }}</td>
+                                <td>{{ l.funcao or '-' }}</td>
+                                <td>{{ l.nome_funcionario or '-' }}</td>
+                                <td>
+                                    <form action="{{ url_for('deletar_linha', id=l.id) }}" method="POST">
+                                        <button type="submit" class="btn-excluir">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ABA 3: Notebooks / Desktops (Cadastro + Tabela) -->
+        <div id="tab-computadores" class="aba-conteudo {{ 'ativa' if aba_ativa == 'tab-computadores' }}">
+            <section class="painel">
+                <h2>Cadastrar Novo Notebook / Desktop</h2>
+                <form action="{{ url_for('adicionar_computador') }}" method="POST" class="form-grid">
+                    <input type="text" name="setor" placeholder="Setor">
+                    <input type="text" name="modelo" placeholder="Modelo" required>
+                    <input type="text" name="memoria" placeholder="Memória (ex: 16GB)">
+                    <input type="text" name="armazenamento" placeholder="Armazenamento (ex: 512GB SSD)">
+                    <input type="text" name="processador" placeholder="Processador">
+                    <input type="text" name="os" placeholder="Sistema Operacional (OS)">
+                    <input type="text" name="nome" placeholder="Nome da Máquina">
+                    <input type="text" name="numero_serie" placeholder="Nº de Série">
+                    <input type="text" name="patrimonio" placeholder="Patrimônio">
+                    <button type="submit" class="btn-verde">Salvar Computador</button>
+                </form>
+            </section>
+
+            <section class="painel">
+                <h2>Notebooks / Desktops</h2>
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Setor</th>
+                                <th>Modelo</th>
+                                <th>Memória</th>
+                                <th>Armazenamento</th>
+                                <th>Processador</th>
+                                <th>OS</th>
+                                <th>Nome</th>
+                                <th>Nº de Série</th>
+                                <th>Patrimônio</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in computadores %}
+                            <tr>
+                                <td>{{ c.setor or '-' }}</td>
+                                <td>{{ c.modelo or '-' }}</td>
+                                <td>{{ c.memoria or '-' }}</td>
+                                <td>{{ c.armazenamento or '-' }}</td>
+                                <td>{{ c.processador or '-' }}</td>
+                                <td>{{ c.os or '-' }}</td>
+                                <td>{{ c.nome or '-' }}</td>
+                                <td>{{ c.numero_serie or '-' }}</td>
+                                <td>{{ c.patrimonio or '-' }}</td>
+                                <td>
+                                    <form action="{{ url_for('deletar_computador', id=c.id) }}" method="POST">
+                                        <button type="submit" class="btn-excluir">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ABA 4: Impressoras (Cadastro + Tabela) -->
+        <div id="tab-impressoras" class="aba-conteudo {{ 'ativa' if aba_ativa == 'tab-impressoras' }}">
+            <section class="painel">
+                <h2>Cadastrar Nova Impressora</h2>
+                <form action="{{ url_for('adicionar_impressora') }}" method="POST" class="form-grid">
+                    <input type="text" name="modelo" placeholder="Modelo da impressora" required>
+                    <input type="text" name="local" placeholder="Local">
+                    <input type="text" name="ip" placeholder="IP">
+                    <input type="text" name="alugada_unidade" placeholder="Alugada / Unidade">
+                    <input type="number" name="qt_local" placeholder="Qt. Local" value="1">
+                    <input type="text" name="observacao" placeholder="Observação">
+                    <button type="submit" class="btn-verde">Salvar Impressora</button>
+                </form>
+            </section>
+
+            <section class="painel">
+                <h2>Impressoras</h2>
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Modelo</th>
+                                <th>Local</th>
+                                <th>IP</th>
+                                <th>Alugada / Unidade</th>
+                                <th>Qt. Local</th>
+                                <th>Observação</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for imp in impressoras %}
+                            <tr>
+                                <td>{{ imp.id }}</td>
+                                <td>{{ imp.modelo }}</td>
+                                <td>{{ imp.local or '-' }}</td>
+                                <td>{{ imp.ip or '-' }}</td>
+                                <td>{{ imp.alugada_unidade or '-' }}</td>
+                                <td>{{ imp.qt_local }}</td>
+                                <td>{{ imp.observacao or '-' }}</td>
+                                <td>
+                                    <form action="{{ url_for('deletar_impressora', id=imp.id) }}" method="POST">
+                                        <button type="submit" class="btn-excluir">Excluir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Alterna a exibição entre as abas (Equipamentos, Linhas, Computadores, Impressoras)
+         * mudando tanto o formulário de cadastro quanto a tabela correspondente.
+         */
+        function abrirAba(evento, idAba) {
+            const conteudos = document.querySelectorAll(".aba-conteudo");
+            conteudos.forEach(c => c.classList.remove("ativa"));
+
+            const botoes = document.querySelectorAll(".aba-btn");
+            botoes.forEach(b => b.classList.remove("ativa"));
+
+            document.getElementById(idAba).classList.add("ativa");
+            evento.currentTarget.classList.add("ativa");
+        }
+    </script>
+</body>
+</html>
