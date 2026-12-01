@@ -16,6 +16,11 @@
     font-family: Arial, Helvetica, sans-serif;
 }
 
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--fundo-pagina);
     color: var(--texto);
@@ -42,13 +47,21 @@ body {
     gap: 10px;
 }
 
+.topo-conteudo nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
 .btn-nav {
     color: var(--branco);
     text-decoration: none;
-    margin-left: 15px;
     font-weight: bold;
     padding: 8px 12px;
     border-radius: 5px;
+    font-size: 14px;
+    white-space: nowrap;
 }
 
 .btn-nav:hover, .btn-destaque {
@@ -112,6 +125,9 @@ body {
     padding: 10px;
     border: 1px solid var(--borda);
     border-radius: 5px;
+    min-width: 0;
+    width: 100%;
+    font-size: 14px;
 }
 
 .btn-verde {
@@ -123,8 +139,11 @@ body {
     cursor: pointer;
     font-weight: bold;
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 14px;
+    min-height: 38px;
 }
 
 .btn-verde:hover {
@@ -135,11 +154,12 @@ body {
     background-color: #2563eb;
     color: var(--branco);
     border: none;
-    padding: 6px 10px;
+    padding: 7px 11px;
     border-radius: 4px;
     cursor: pointer;
     text-decoration: none;
     font-size: 13px;
+    min-height: 34px;
 }
 
 .btn-editar:hover {
@@ -150,11 +170,12 @@ body {
     background-color: #ef4444;
     color: var(--branco);
     border: none;
-    padding: 6px 10px;
+    padding: 7px 11px;
     border-radius: 4px;
     cursor: pointer;
     text-decoration: none;
     font-size: 13px;
+    min-height: 34px;
 }
 
 .btn-excluir:hover {
@@ -178,6 +199,7 @@ body {
     justify-content: center;
     align-items: center;
     padding: 15px;
+    overflow-y: auto;
 }
 
 .modal-overlay.aberto {
@@ -189,6 +211,8 @@ body {
     border-radius: 8px;
     max-width: 600px;
     width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
     padding: 22px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
@@ -210,9 +234,10 @@ body {
 .modal-fechar {
     background: none;
     border: none;
-    font-size: 22px;
+    font-size: 24px;
     cursor: pointer;
     color: #6b7280;
+    padding: 0 6px;
 }
 
 .modal-campos {
@@ -236,12 +261,15 @@ body {
     border: 1px solid var(--borda);
     border-radius: 5px;
     font-size: 14px;
+    width: 100%;
+    min-width: 0;
 }
 
 .modal-rodape {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
 /* Abas */
@@ -260,6 +288,8 @@ body {
     border-radius: 6px;
     cursor: pointer;
     font-weight: bold;
+    font-size: 14px;
+    min-height: 40px;
 }
 
 .aba-btn.ativa {
@@ -278,12 +308,15 @@ body {
 /* Tabelas */
 .tabela-responsiva {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 10px;
+    min-width: 640px;
 }
 
 th {
@@ -291,6 +324,7 @@ th {
     color: var(--branco);
     text-align: left;
     padding: 10px;
+    white-space: nowrap;
 }
 
 td {
@@ -353,6 +387,7 @@ tr:nth-child(even) {
     border-radius: 5px;
     background-color: var(--branco);
     font-weight: normal;
+    max-width: 100%;
 }
 
 .ajuda {
@@ -407,4 +442,126 @@ code {
     border-radius: 3px;
     font-family: Consolas, monospace;
     font-size: 13px;
+}
+
+/* Ajustes específicos para telas menores (celulares / tablets) */
+@media (max-width: 768px) {
+    .container {
+        padding: 12px;
+    }
+
+    .topo-conteudo {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .topo-conteudo h1 {
+        font-size: 20px;
+    }
+
+    .topo-conteudo nav {
+        width: 100%;
+        gap: 6px;
+    }
+
+    .btn-nav {
+        flex: 1 1 calc(50% - 6px);
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .card .numero {
+        font-size: 22px;
+    }
+
+    .painel {
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid .btn-verde {
+        width: 100%;
+    }
+
+    .abas {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .aba-btn {
+        width: 100%;
+        padding: 9px 10px;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .topo-relatorio {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .acoes-relatorio {
+        width: 100%;
+    }
+
+    .acoes-relatorio .btn-verde,
+    .acoes-relatorio .btn-excluir {
+        flex: 1 1 calc(50% - 6px);
+    }
+
+    .form-importar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-importar label,
+    .form-importar .btn-verde {
+        width: 100%;
+    }
+
+    .modal-box {
+        padding: 16px;
+    }
+
+    .modal-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-rodape {
+        flex-direction: column-reverse;
+    }
+
+    .modal-rodape button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 400px) {
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .abas {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-nav {
+        flex: 1 1 100%;
+    }
 }

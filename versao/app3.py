@@ -14,18 +14,12 @@ load_dotenv()  # Carrega as variáveis do arquivo .env
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # limite de 5 MB por arquivo importado
 
-# Configuração da conexão com o PostgreSQL.
-# A URL completa (com usuário e SENHA) fica no arquivo .env, nunca no código:
-#   DATABASE_URL=postgresql://usuario:senha@host/banco?sslmode=require
-# Em produção (Render/Railway), defina a variável de ambiente DATABASE_URL.
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 
 def get_db_connection():
     """
     Cria e retorna uma conexão ativa com o banco de dados PostgreSQL.
-    Usa RealDictCursor para que os resultados venham como dicionários (chave: valor),
-    facilitando o acesso pelo nome da coluna no HTML.
     """
     if not DATABASE_URL:
         raise RuntimeError("DATABASE_URL não definida. Crie o arquivo .env com a URL completa do banco.")
@@ -37,13 +31,12 @@ def get_db_connection():
 def index():
     """
     Rota principal do sistema (Dashboard).
-    Busca os resumos (KPIs) e as listas das 4 tabelas no PostgreSQL
-    para exibir na tela inicial.
+    Busca os resumos (KPIs) e as listas das 4 tabelas no PostgreSQL.
     """
+    aba_ativa = request.args.get("aba", "tab-equipamentos")
     conn = get_db_connection()
     cur = conn.cursor()
 
-    # Busca todos os registros de cada tabela
     cur.execute("SELECT * FROM equipamentos ORDER BY id ASC;")
     equipamentos = cur.fetchall()
 
@@ -56,7 +49,6 @@ def index():
     cur.execute("SELECT * FROM impressoras ORDER BY id ASC;")
     impressoras = cur.fetchall()
 
-    # Cálculos simples para os cards da Dashboard
     total_itens_estoque = sum(item["total_real"] or 0 for item in equipamentos)
     itens_zerados = sum(1 for item in equipamentos if (item["total_real"] or 0) <= 0)
 
@@ -79,15 +71,12 @@ def index():
         linhas=linhas,
         computadores=computadores,
         impressoras=impressoras,
+        aba_ativa=aba_ativa,
     )
 
 
 @app.route("/equipamento/adicionar", methods=["POST"])
 def adicionar_equipamento():
-    """
-    Recebe os dados do formulário HTML via método POST e insere
-    um novo equipamento na tabela 'equipamentos' do PostgreSQL.
-    """
     equipamento = request.form.get("equipamento")
     modelo = request.form.get("modelo")
     qtd_atual = int(request.form.get("qtd_atual") or 0)
@@ -108,14 +97,11 @@ def adicionar_equipamento():
     cur.close()
     conn.close()
 
-    return redirect(url_for("index"))
+    return redirect(url_for("index", aba="tab-equipamentos"))
 
 
 @app.route("/equipamento/deletar/<int:id>", methods=["POST"])
 def deletar_equipamento(id):
-    """
-    Remove um equipamento específico do banco de dados com base no ID informado.
-    """
     conn = get_db_connection()
     cur = conn.cursor()
     cur.execute("DELETE FROM equipamentos WHERE id = %s;", (id,))
@@ -123,15 +109,127 @@ def deletar_equipamento(id):
     cur.close()
     conn.close()
 
-    return redirect(url_for("index"))
+    return redirect(url_for("index", aba="tab-equipamentos"))
+
+
+@app.route("/linha/adicionar", methods=["POST"])
+def adicionar_linha():
+    linha = request.form.get("linha")
+    situacao = request.form.get("situacao")
+    tipo_chip = request.form.get("tipo_chip")
+    unidade = request.form.get("unidade")
+    setor = request.form.get("setor")
+    funcao = request.form.get("funcao")
+    nome_funcionario = request.form.get("nome_funcionario")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        INSERT INTO linhas_telefonicas (linha, situacao, tipo_chip, unidade, setor, funcao, nome_funcionario)
+        VALUES (%s, %s, %s, %s, %s, %s, %s);
+        """,
+        (linha, situacao, tipo_chip, unidade, setor, funcao, nome_funcionario),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-linhas"))
+
+
+@app.route("/linha/deletar/<int:id>", methods=["POST"])
+def deletar_linha(id):
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM linhas_telefonicas WHERE id = %s;", (id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-linhas"))
+
+
+@app.route("/computador/adicionar", methods=["POST"])
+def adicionar_computador():
+    setor = request.form.get("setor")
+    modelo = request.form.get("modelo")
+    memoria = request.form.get("memoria")
+    armazenamento = request.form.get("armazenamento")
+    processador = request.form.get("processador")
+    os_sistema = request.form.get("os")
+    nome = request.form.get("nome")
+    numero_serie = request.form.get("numero_serie")
+    patrimonio = request.form.get("patrimonio")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        INSERT INTO notebooks_desktops
+            (setor, modelo, memoria, armazenamento, processador, os, nome, numero_serie, patrimonio)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
+        """,
+        (setor, modelo, memoria, armazenamento, processador, os_sistema, nome, numero_serie, patrimonio),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-computadores"))
+
+
+@app.route("/computador/deletar/<int:id>", methods=["POST"])
+def deletar_computador(id):
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM notebooks_desktops WHERE id = %s;", (id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-computadores"))
+
+
+@app.route("/impressora/adicionar", methods=["POST"])
+def adicionar_impressora():
+    modelo = request.form.get("modelo")
+    local = request.form.get("local")
+    ip = request.form.get("ip")
+    alugada_unidade = request.form.get("alugada_unidade")
+    qt_local = int(request.form.get("qt_local") or 1)
+    observacao = request.form.get("observacao")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        INSERT INTO impressoras (modelo, local, ip, alugada_unidade, qt_local, observacao)
+        VALUES (%s, %s, %s, %s, %s, %s);
+        """,
+        (modelo, local, ip, alugada_unidade, qt_local, observacao),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-impressoras"))
+
+
+@app.route("/impressora/deletar/<int:id>", methods=["POST"])
+def deletar_impressora(id):
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM impressoras WHERE id = %s;", (id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    return redirect(url_for("index", aba="tab-impressoras"))
 
 
 @app.route("/relatorio")
 def relatorio():
-    """
-    Gera uma página de relatório formatada para visualização e impressão (Ctrl+P / Salvar em PDF),
-    filtrando opcionalmente por equipamentos com estoque zerado.
-    """
     filtro = request.args.get("filtro", "todos")
 
     conn = get_db_connection()
@@ -151,10 +249,6 @@ def relatorio():
 
 @app.route("/relatorio/csv")
 def exportar_csv():
-    """
-    Exporta os dados da tabela 'equipamentos' em formato CSV
-    para download direto e abertura no Excel / Google Sheets.
-    """
     conn = get_db_connection()
     cur = conn.cursor()
     cur.execute("SELECT * FROM equipamentos ORDER BY id ASC;")
@@ -162,7 +256,6 @@ def exportar_csv():
     cur.close()
     conn.close()
 
-    # Cria o arquivo CSV em memória
     output = io.StringIO()
     writer = csv.writer(output, delimiter=";")
     writer.writerow(["ID", "Equipamento", "Modelo", "Qtd Atual", "Qtd Entrada", "Qtd Saída", "Total Real", "Observação"])
@@ -188,12 +281,6 @@ def exportar_csv():
 
 @app.route("/importar", methods=["GET", "POST"])
 def importar():
-    """
-    Importa dados de arquivos CSV ou Excel (.xlsx) para o banco.
-    - GET: mostra o formulário de envio.
-    - POST: lê o arquivo, valida as linhas e grava tudo em uma única transação.
-    A lógica de leitura/validação fica em importador.py.
-    """
     contexto = {"tabelas": importador.TABELAS, "resultado": None, "erro": None, "destino": "auto"}
     if request.method == "GET":
         return render_template("importar.html", **contexto)
@@ -231,7 +318,6 @@ def importar():
 
 @app.route("/importar/modelo/<chave>.csv")
 def modelo_importacao(chave):
-    """Baixa um CSV só com o cabeçalho esperado para a tabela escolhida."""
     if chave not in importador.TABELAS:
         abort(404)
     return Response(
@@ -243,11 +329,9 @@ def modelo_importacao(chave):
 
 @app.errorhandler(RequestEntityTooLarge)
 def arquivo_grande(_erro):
-    """Arquivo acima de MAX_CONTENT_LENGTH."""
     return render_template("importar.html", tabelas=importador.TABELAS, resultado=None,
                            erro="Arquivo maior que 5 MB.", destino="auto"), 413
 
 
 if __name__ == "__main__":
-    # Inicia o servidor local em modo debug para facilitar testes
     app.run(debug=True)
